@@ -1,9 +1,7 @@
-const OpenAI = require('openai');
+const groq = require('../config/groq');
+const { GROQ_MODEL } = require('../config/groq');
+const { embed } = require('../config/embeddings');
 const PDF = require('../models/PDF');
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
 
 /**
  * Analyze resume and generate comprehensive review
@@ -30,9 +28,9 @@ const analyzeResume = async (pdfId, userContext) => {
     // Construct the analysis prompt
     const prompt = constructResumeAnalysisPrompt(fullResumeText, userContext);
     
-    // Call OpenAI for analysis
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+    // Call Groq for analysis
+    const completion = await groq.chat.completions.create({
+      model: GROQ_MODEL,
       messages: [
         {
           role: "system",
@@ -148,12 +146,7 @@ Be specific, actionable, and constructive in all feedback. Focus on what will he
  */
 const generateResumeEmbedding = async (text) => {
   try {
-    const response = await openai.embeddings.create({
-      model: "text-embedding-3-small",
-      input: text,
-    });
-    
-    return response.data[0].embedding;
+    return await embed(text);
   } catch (error) {
     console.error('Embedding generation error:', error);
     throw error;

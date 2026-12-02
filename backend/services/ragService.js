@@ -1,17 +1,15 @@
 const pdfParse = require('pdf-parse');
 const axios = require('axios');
-const genAI = require('../config/gemini');
+const { embed } = require('../config/embeddings');
 const PDF = require('../models/PDF');
 const ResumeReview = require('../models/ResumeReview');
 
-// Generate embedding using Gemini
+// Generate embedding using the local embedding model
 const generateEmbedding = async (text) => {
   try {
-    const model = genAI.getGenerativeModel({ model: "embedding-001" });
-    const result = await model.embedContent(text);
-    return result.embedding.values;
+    return await embed(text);
   } catch (error) {
-    console.error('Gemini embedding error:', error);
+    console.error('Embedding error:', error);
     throw error;
   }
 };
@@ -186,6 +184,7 @@ const retrieveRelevantChunks = async (query, pdfIds, topK = 5) => {
     
     // Calculate similarity for all chunks
     const allChunks = [];
+    let staleChunks = 0;
     
     for (const pdf of pdfs) {
       if (!pdf.chunks || pdf.chunks.length === 0) {
@@ -195,6 +194,12 @@ const retrieveRelevantChunks = async (query, pdfIds, topK = 5) => {
       
       for (const chunk of pdf.chunks) {
         if (!chunk.embedding || chunk.embedding.length === 0) {
+          continue;
+        }
+        
+        // Embeddings from a different model (e.g. old Gemini vectors) can't be compared
+        if (chunk.embedding.length !== queryVector.length) {
+          staleChunks++;
           continue;
         }
         
@@ -211,6 +216,9 @@ const retrieveRelevantChunks = async (query, pdfIds, topK = 5) => {
     }
     
     if (allChunks.length === 0) {
+      if (staleChunks > 0) {
+        throw new Error('This PDF was processed with an older embedding model. Please re-upload it.');
+      }
       throw new Error('No processed chunks available. Please wait for PDF processing to complete.');
     }
     

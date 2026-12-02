@@ -1,7 +1,8 @@
 const ChatHistory = require('../models/ChatHistory');
 const PDF = require('../models/PDF');
 const { retrieveRelevantChunks, getLatestResumeReview } = require('../services/ragService');
-const genAI = require('../config/gemini');
+const groq = require('../config/groq');
+const { GROQ_MODEL } = require('../config/groq');
 
 // Send message and get RAG response
 const sendMessage = async (req, res) => {
@@ -45,9 +46,6 @@ const sendMessage = async (req, res) => {
     const context = relevantChunks.map((chunk, index) => 
       `[${index + 1}] From page ${chunk.pageNumber}: "${chunk.text}"`
     ).join('\n\n');
-    
-    // Generate response using Gemini
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
     
     let prompt;
     
@@ -102,8 +100,13 @@ ${context}
 Student's question: ${message}`;
     }
 
-    const result = await model.generateContent(prompt);
-    const assistantMessage = result.response.text();
+    // Generate response using Groq
+    const completion = await groq.chat.completions.create({
+      model: GROQ_MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7
+    });
+    const assistantMessage = completion.choices[0].message.content;
     
     // Extract citations from relevant chunks
     const citations = relevantChunks.map(chunk => ({
