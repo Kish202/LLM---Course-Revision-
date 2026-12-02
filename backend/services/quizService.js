@@ -1,4 +1,5 @@
-const openai = require('../config/openai');
+const groq = require('../config/groq');
+const { GROQ_MODEL } = require('../config/groq');
 const PDF = require('../models/PDF');
 
 // Generate quiz questions from PDF content
@@ -59,8 +60,8 @@ Generate the questions in the following JSON format:
 
 Make sure questions are educational, clear, and test understanding of key concepts.`;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+    const response = await groq.chat.completions.create({
+      model: GROQ_MODEL,
       messages: [
         {
           role: "system",
