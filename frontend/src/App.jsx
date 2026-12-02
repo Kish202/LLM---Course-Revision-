@@ -7,15 +7,12 @@ import Chat from './pages/Chat';
 import UserProgress from './pages/UserProgress';
 import Layout from './components/Layout';
 import ResumeReview from './pages/Resume';
+import CuteLoader from './components/CuteLoader';
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-lg">Loading...</div>
-      </div>
-    );
+    return <CuteLoader fullScreen />;
   }
 
   return user ? children : <Navigate to="/login" />;

@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Upload, FileText, Trash2, CheckCircle2 } from 'lucide-react';
+import CuteLoader from '@/components/CuteLoader';
 
 const Dashboard = () => {
   const [pdfs, setPdfs] = useState([]);
@@ -94,7 +95,7 @@ const Dashboard = () => {
   };
 
   if (loading) {
-    return <div className="text-center py-8 justify-content items-center">Loading...</div>;
+    return <CuteLoader />;
   }
 
   return (
