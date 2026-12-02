@@ -7,7 +7,13 @@ let extractorPromise = null;
 const getExtractor = () => {
   if (!extractorPromise) {
     extractorPromise = import('@huggingface/transformers')
-      .then(({ pipeline }) => pipeline('feature-extraction', EMBEDDING_MODEL))
+      .then(({ pipeline, env }) => {
+        // Serverless filesystems are read-only except /tmp
+        if (process.env.VERCEL) {
+          env.cacheDir = '/tmp/transformers-cache';
+        }
+        return pipeline('feature-extraction', EMBEDDING_MODEL);
+      })
       .catch((error) => {
         extractorPromise = null;
         throw error;
